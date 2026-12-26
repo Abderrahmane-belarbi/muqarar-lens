@@ -23,7 +23,7 @@ export type Source = {
   ) => PageInput | Promise<PageInput>;
 };
 export function pageImage(input: PageInput) {
-  if (!input.canvas) throw new Error('Unable to render this page.');
+  if (!input.canvas) throw new Error('تعذّر عرض الصفحة.');
   return input.canvas;
 }
 
@@ -88,7 +88,7 @@ export function surface(
   canvas.width = Math.max(1, Math.round(width));
   canvas.height = Math.max(1, Math.round(height));
   const ctx = canvas.getContext('2d', options);
-  if (!ctx) throw new Error('Unable to allocate the page canvas.');
+  if (!ctx) throw new Error('تعذّر تجهيز مساحة للصورة.');
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingQuality = 'high';
@@ -148,8 +148,8 @@ async function openPdf(file: File): Promise<Source> {
     await task.destroy();
     throw new Error(
       error instanceof Error && error.name === 'PasswordException'
-        ? 'This PDF is locked. Choose an unlocked copy.'
-        : 'Unable to open this PDF. Check the file and try again.',
+        ? 'ملف PDF محمي. اختر نسخة غير محمية.'
+        : 'تعذّر فتح ملف PDF. تحقّق من سلامته ثم أعد المحاولة.',
     );
   }
   return {
@@ -214,16 +214,16 @@ async function openPdf(file: File): Promise<Source> {
 }
 
 export async function openDocument(file: File): Promise<Source> {
-  if (file.size > 50 * 1024 ** 2) throw new Error('Choose a file up to 50 MB.');
+  if (file.size > 50 * 1024 ** 2) throw new Error('اختر ملفًا لا يتجاوز حجمه 50 ميغابايت.');
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return openPdf(file);
   if (!/^image\/(jpeg|png|webp)$/.test(file.type) && !/\.(png|jpe?g|webp)$/i.test(file.name)) {
-    throw new Error('Choose a JPG, PNG, WebP or PDF file.');
+    throw new Error('اختر ملفًا بصيغة JPG أو PNG أو WebP أو PDF.');
   }
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    throw new Error('Unable to open the image. Check the file and try again.');
+    throw new Error('تعذّر فتح الصورة. تحقّق من الملف ثم أعد المحاولة.');
   }
   return {
     pages: 1,

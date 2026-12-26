@@ -1,9 +1,9 @@
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Icon, saveBlob } from '../common/ui';
-import { count } from './extract';
+import { count, preparing } from './format';
 import type { useReader } from './useReader';
 
-const directions = { auto: 'Auto', rtl: 'Right to left', ltr: 'Left to right' };
+const directions = { auto: 'تلقائي', rtl: 'من اليمين', ltr: 'من اليسار' };
 export function ResultPanel({ reader }: { reader: ReturnType<typeof useReader> }) {
   const { text, current, busy, message, phase, warn } = reader;
   const editor = useRef<HTMLTextAreaElement>(null);
@@ -30,10 +30,10 @@ export function ResultPanel({ reader }: { reader: ReturnType<typeof useReader> }
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      reader.setToast('Text copied.');
+      reader.setToast('نُسخ النص.');
     } catch {
       editor.current?.select();
-      reader.setToast('Press Ctrl + C to copy the selected text.');
+      reader.setToast('اضغط على Ctrl + C لنسخ النص المحدّد.');
     }
   }
   function download() {
@@ -48,21 +48,21 @@ export function ResultPanel({ reader }: { reader: ReturnType<typeof useReader> }
       <header>
         <h2>
           <Icon name="text" />
-          Extracted text
+          النص المستخرج
         </h2>
         <div className="tools">
-          <button id="copy" disabled={disabled} title="Copy text" onClick={copy}>
+          <button id="copy" disabled={disabled} title="نسخ النص" onClick={copy}>
             <Icon name="copy" />
-            Copy
+            نسخ
           </button>
           <span className="divider" />
           <button
-            id="download"
+            id="text-download"
             className="icon"
             disabled={disabled}
             onClick={download}
-            title="Download .txt"
-            aria-label="Download text"
+            title="تنزيل ملف TXT"
+            aria-label="تنزيل النص"
           >
             <Icon name="download" />
           </button>
@@ -71,24 +71,9 @@ export function ResultPanel({ reader }: { reader: ReturnType<typeof useReader> }
       <div className="output">
         {!current && (
           <div id="empty-output">
-            <svg className="paper" viewBox="0 0 72 72" fill="none" aria-hidden="true">
-              <rect
-                x="7"
-                y="6"
-                width="58"
-                height="60"
-                rx="17"
-                fill="currentColor"
-                opacity=".1"
-                stroke="none"
-              />
-              <g strokeWidth="2.3">
-                <path d="M23 23q0-4 4-4h13l10 10v20q0 4-4 4H27q-4 0-4-4Z" />
-                <path d="M39 20v7q0 3 3 3h7M30 36h13m-13 6h9" />
-              </g>
-            </svg>
-            <h3>No text yet</h3>
-            <p>Your extracted text will appear here.</p>
+            <Icon name="text" />
+            <h3>سيظهر النص هنا</h3>
+            <p>اختر ملفًا أو جرّب المثال لمعاينة النص وتعديله.</p>
           </div>
         )}
         {working && (
@@ -98,16 +83,16 @@ export function ResultPanel({ reader }: { reader: ReturnType<typeof useReader> }
             </div>
             <h3>{phase}…</h3>
             <p>
-              {phase === 'Preparing page'
-                ? 'Opening your file.'
-                : 'Scanned pages can take several minutes on this CPU.'}
+              {phase === preparing
+                ? 'جارٍ فتح الملف.'
+                : 'قد تستغرق قراءة الصفحات الممسوحة ضوئيًا عدة دقائق.'}
             </p>
           </div>
         )}
         <textarea
           id="editor"
           ref={editor}
-          aria-label="Extracted text"
+          aria-label="النص المستخرج"
           dir={direction}
           spellCheck={false}
           autoComplete="off"
@@ -138,7 +123,7 @@ export function ResultPanel({ reader }: { reader: ReturnType<typeof useReader> }
           <Icon name="down" />
           <select
             id="direction"
-            aria-label="Text direction"
+            aria-label="اتجاه النص"
             value={direction}
             onChange={(e) => setDirection(e.target.value as keyof typeof directions)}
           >

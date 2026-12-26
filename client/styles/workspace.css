@@ -1,0 +1,336 @@
+.mode-heading,
+.output-modes,
+.input-tools,
+.input-area.compact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mode-heading {
+  margin: 24px 0 13px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.mode-heading h1 {
+  font-size: 24px;
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+.mode-heading span {
+  font-size: 13px;
+  color: var(--body);
+}
+.output-modes {
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+.output-modes button {
+  --active: var(--accent);
+  --tint: var(--wash);
+  justify-content: flex-start;
+  text-align: start;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+  padding: 15px 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+#mode-register {
+  --active: var(--mint);
+  --tint: var(--mintbg);
+}
+.output-modes button[aria-pressed='true'],
+.output-modes button:hover:enabled {
+  background: var(--tint);
+  border-color: var(--active);
+}
+.output-modes button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 0.6px var(--active);
+}
+.output-modes button:disabled {
+  opacity: 0.68;
+}
+.mode-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--active) 11%, var(--surface));
+  color: var(--active);
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+}
+.mode-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.output-modes strong,
+.dropzone strong {
+  font-size: 17px;
+  font-weight: 680;
+}
+.output-modes small,
+.drop-caption small {
+  margin: 2px 0 0;
+  color: var(--body);
+}
+.mode-radio {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--icon);
+  border-radius: 50%;
+  margin-inline-start: auto;
+  flex: none;
+}
+[aria-pressed='true'] .mode-radio {
+  border: 5px solid var(--active);
+  background: var(--surface);
+}
+.input-area {
+  margin-bottom: 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  padding: 14px 14px 0;
+}
+.dropzone {
+  isolation: isolate;
+  position: relative;
+  justify-content: center;
+  width: 100%;
+  gap: 25px;
+  min-height: 126px;
+  padding: 18px 32px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--dash);
+  background: var(--wash);
+  color: var(--ink);
+  text-align: start;
+}
+.dropzone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, var(--dots) 1px, transparent 1px) center / 13px 13px;
+  mask-image: linear-gradient(to left, #0009, transparent 38%, transparent 62%, #0009);
+}
+.dropzone img {
+  width: 114px;
+  max-height: 88px;
+  transition: transform 0.2s;
+}
+.dropzone:hover:enabled,
+.dragging .dropzone {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.dropzone:hover:enabled img {
+  transform: translateY(-3px);
+}
+.dragging .input-area {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.dropzone .primary {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  margin-inline-start: 22px;
+}
+.dropzone:disabled {
+  opacity: 0.7;
+}
+.input-tools {
+  gap: 6px 12px;
+  min-height: 54px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+}
+.input-tools button {
+  font-size: 13.5px;
+  min-height: 40px;
+}
+.input-tools svg {
+  width: 17px;
+  height: 17px;
+}
+#sample svg {
+  transform: scaleX(-1);
+}
+#settings {
+  margin-inline-start: auto;
+}
+#attach:enabled,
+#attach svg {
+  color: var(--mint);
+}
+#base {
+  color: var(--body);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.input-area.compact {
+  justify-content: space-between;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.compact .input-tools {
+  padding: 0;
+  min-height: 0;
+}
+.compact .outlined {
+  padding: 8px 14px;
+}
+@media (max-width: 850px) {
+  .mode-heading {
+    margin: 17px 0 10px;
+  }
+  .mode-heading h1 {
+    font-size: 21px;
+  }
+  .output-modes {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .output-modes button {
+    padding: 12px;
+    gap: 10px;
+  }
+  .mode-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .output-modes strong,
+  .dropzone strong {
+    font-size: 16px;
+  }
+  .dropzone {
+    padding: 18px;
+    gap: 16px;
+  }
+  .dropzone img {
+    width: 88px;
+  }
+  .dropzone .primary {
+    margin: 0;
+    padding: 11px 15px;
+  }
+}
+@media (max-width: 680px) {
+  .output-modes {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .output-modes button {
+    flex: auto;
+    padding: 10px 14px;
+  }
+  .output-modes small,
+  .dropzone small,
+  #base {
+    font-size: 12px;
+  }
+  .input-area {
+    padding: 10px 10px 0;
+    margin-bottom: 14px;
+  }
+  .input-tools {
+    gap: 0 5px;
+    padding: 6px 0;
+  }
+  .dropzone {
+    flex-direction: column;
+    text-align: center;
+    gap: 9px;
+    padding: 18px 10px;
+  }
+  .dropzone img {
+    width: 100px;
+  }
+  .dropzone .primary {
+    padding: 9px 18px;
+    margin-top: 3px;
+  }
+  #base {
+    display: block;
+    padding: 0 8px 6px;
+  }
+  .input-tools button,
+  .compact .outlined {
+    padding: 6px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  #paste .keys {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .input-tools {
+    justify-content: space-between;
+  }
+  #settings {
+    margin: 0;
+  }
+  .input-tools button {
+    flex: auto;
+  }
+  .compact .input-tools button {
+    flex: none;
+  }
+  .input-tools #attach {
+    justify-content: flex-start;
+  }
+  #sample svg {
+    display: none;
+  }
+  .input-tools #base {
+    flex-basis: 100%;
+  }
+}
+
+.text-placeholder #result {
+  height: auto;
+}
+.text-placeholder .output {
+  flex: auto;
+}
+#empty-output {
+  padding: 30px 14px;
+}
+#empty-output svg {
+  width: 34px;
+  height: 34px;
+  color: var(--icon);
+  margin-bottom: 7px;
+}
+#result footer,
+#actions {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+@media (max-width: 440px) {
+  #actions .pager {
+    gap: 1px;
+  }
+  #actions .icon {
+    width: 26px;
+  }
+  #actions > button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .counts {
+    gap: 5px;
+  }
+}

@@ -10,7 +10,7 @@ async function prepareImage(canvas: Encodable, signal: AbortSignal, field?: stri
   signal.throwIfAborted();
   const body = await encodePage(canvas);
   signal.throwIfAborted();
-  if (!body) throw new Error('Could not prepare this page. Try Fast mode.');
+  if (!body) throw new Error('تعذّر تجهيز الصفحة. جرّب القراءة السريعة.');
   const headers: Record<string, string> = { 'X-Nuqta': '1' };
   if (field) headers['X-Nuqta-Field'] = field;
   return { method: 'POST', headers, body, signal };
@@ -47,7 +47,7 @@ export async function scan(
   while (true) {
     signal.throwIfAborted();
     const response = await fetch('/api/ocr', request);
-    if (!response.ok) throw new Error('The local engine could not read this image. Try Fast mode.');
+    if (!response.ok) throw new Error('تعذّرت قراءة الصورة محليًا. جرّب القراءة السريعة.');
     let started = false,
       busy = false;
     for await (const line of responseLines(response)) {
@@ -63,9 +63,9 @@ export async function scan(
       started = true;
       onEvent(event);
     }
-    if (!busy) throw new Error('Connection interrupted. Check the Muqarar Lens window and retry.');
+    if (!busy) throw new Error('انقطع الاتصال. تحقّق من نافذة تشغيل البرنامج وأعد المحاولة.');
     if (performance.now() >= deadline) {
-      throw Object.assign(new Error(readerBusy), { code: 'OCR_BUSY' });
+      throw Object.assign(new Error('محرك القراءة مشغول. أعد المحاولة بعد قليل.'), { code: 'OCR_BUSY' });
     }
     if (delay === 500) onEvent({ state: 'waiting' });
     await waitForReader(signal, delay);

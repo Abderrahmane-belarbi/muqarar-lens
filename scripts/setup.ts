@@ -153,7 +153,6 @@ function buildUi(lock: string) {
   }
   const files = [
     'index.html',
-    'register.html',
     'vite.config.ts',
     ...list('client'),
     ...list('shared'),
@@ -162,11 +161,7 @@ function buildUi(lock: string) {
   const hash = createHash('sha256').update(lock);
   for (const file of files.sort()) hash.update(file).update(readFileSync(file));
   const version = hash.digest('hex');
-  if (
-    saved('ui.version') === version &&
-    present(['dist/index.html', 'dist/register.html', 'dist/assets'])
-  )
-    return;
+  if (saved('ui.version') === version && present(['dist/index.html', 'dist/assets'])) return;
   run(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
   remember('ui.version', version);
 }

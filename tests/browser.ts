@@ -33,21 +33,24 @@ try {
   const complete = async () => {
     await get('retry').waitFor({ timeout: real ? 180_000 : 12_000 });
     const status = await get('message').innerText();
-    assert.match(status, /Complete/);
+    assert.match(status, /اكتملت القراءة/);
   };
   const requests = new Set<string>();
   tab.on('request', (req) => requests.add(new URL(req.url()).pathname));
-  await tab.goto(url);
+  await tab.goto(url + '/reader');
+  await get('sample').waitFor();
   await tab.evaluate(() => localStorage.setItem('mode', 'decisions'));
   await tab.goto(url + '/?mode=trim');
+  await get('sample').waitFor();
   assert.equal(
     await tab.locator('.modes, #trim, #decisions, #save-crop, #original, #mode-info').count(),
     0,
   );
   assert.equal(await get('sample').isVisible(), true);
-  assert.equal(await tab.locator('a[href="/register"]').count(), 1);
+  assert.equal(await get('mode-text').getAttribute('aria-pressed'), 'true');
+  assert.equal(await get('mode-register').isVisible(), true);
   await get('help').click();
-  assert.doesNotMatch(await get('instructions').innerText(), /استبعاد الوسط|المقررات/);
+  assert.match(await get('instructions').innerText(), /النص الكامل/);
   await tab.keyboard.press('Escape');
   for (const path of [
     '/engine.js',
@@ -74,7 +77,7 @@ try {
   await screenshot('dark');
   await get('theme').click();
   await upload('bad.pdf', Buffer.from('bad'));
-  await get('toast').filter({ hasText: 'Unable to open' }).waitFor({ timeout: 10_000 });
+  await get('toast').filter({ hasText: 'تعذّر فتح' }).waitFor({ timeout: 10_000 });
   const pdf = await PDFDocument.create();
   for (const text of ['First page, 2026.', 'A second page.']) {
     pdf.addPage([504, 220]).drawText(text, { x: 36, y: 110, size: 28 });
@@ -83,14 +86,14 @@ try {
   await complete();
   assert.equal(await get('editor').inputValue(), 'First page, 2026.\n\nA second page.');
   await get('prev').click();
-  await get('pages').filter({ hasText: 'Page 1 of 2' }).waitFor();
+  await get('pages').filter({ hasText: 'صفحة 1 من 2' }).waitFor();
   await get('viewer').click();
   await tab.keyboard.press('Escape');
   await get('editor').fill('اختبار\nSecond line');
   await get('direction').selectOption('rtl');
   assert.equal(await get('editor').getAttribute('dir'), 'rtl');
   const waitDownload = tab.waitForEvent('download');
-  await get('download').click();
+  await get('text-download').click();
   const download = await waitDownload;
   assert.equal(download.suggestedFilename(), 'pages.txt');
   assert.equal(await readFile(await download.path(), 'utf8'), 'اختبار\nSecond line');
@@ -160,13 +163,23 @@ try {
     await route.abort().catch(() => {});
   });
   await get('sample').click();
-  await get('stop').click();
-  await get('message').filter({ hasText: 'stopped' }).waitFor();
+  await get('text-stop').click();
+  await get('message').filter({ hasText: 'توقّفت القراءة' }).waitFor();
   await get('clear').click();
   for (const path of ['/api/detect', '/decision.js', '/detection.js', '/records.js']) {
     assert.ok(!requests.has(path), 'Unexpected dependency on the OCR page: ' + path);
   }
   assert.equal(await get('sample').isVisible(), true);
+  assert.ok(![...requests].some((path) => path.startsWith('/assets/Register-')));
+  await get('mode-register').click();
+  await get('choose').waitFor();
+  await tab.reload();
+  await get('choose').waitFor();
+  await get('mode-text').click();
+  await get('browse').waitFor();
+  await tab.reload();
+  await get('browse').waitFor();
+  assert.equal(await get('mode-text').getAttribute('aria-pressed'), 'true');
   assert.deepEqual(errors, []);
   console.log('Browser tests passed.');
 } finally {

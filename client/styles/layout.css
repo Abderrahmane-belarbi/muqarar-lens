@@ -81,7 +81,7 @@ button {
   justify-content: center;
   gap: 8px;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.7;
   font-weight: 550;
   background: none;
   border: 0;
@@ -126,19 +126,12 @@ h3,
 p {
   margin: 0;
 }
-h1 {
-  font-size: clamp(30px, 3vw, 36px);
-  line-height: 1.22;
-  letter-spacing: -1.45px;
-  font-weight: 700;
-}
 h2 {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 17px;
   font-weight: 640;
-  letter-spacing: -0.45px;
 }
 h2 svg {
   width: 21px;
@@ -148,15 +141,14 @@ h2 svg {
 h3 {
   font-size: 19px;
   font-weight: 640;
-  line-height: 1.4;
-  letter-spacing: -0.5px;
+  line-height: 1.7;
 }
 p {
   color: var(--muted);
 }
 .wrap {
-  max-width: 1184px;
-  width: 90%;
+  max-width: 1260px;
+  width: 92%;
   margin: auto;
 }
 .topbar {
@@ -165,7 +157,6 @@ p {
 }
 .topbar .wrap,
 header,
-.heading,
 footer,
 .file-info {
   display: flex;
@@ -173,7 +164,13 @@ footer,
   justify-content: space-between;
 }
 .topbar .wrap {
-  height: 76px;
+  height: 70px;
+}
+@media (max-width: 550px) {
+  .topbar #engine,
+  .topbar .divider {
+    display: none;
+  }
 }
 .brand,
 .tools,
@@ -207,37 +204,6 @@ footer,
 .tools {
   gap: 6px;
 }
-.registry-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  text-decoration: none;
-  white-space: nowrap;
-  font:
-    650 14px Noto,
-    Inter,
-    sans-serif;
-  color: var(--accent);
-  background: var(--wash);
-  border: 1px solid var(--line);
-  padding: 5px 12px;
-  border-radius: 9px;
-  margin-inline: 6px;
-}
-.registry-link:hover {
-  border-color: var(--dash);
-}
-@media (max-width: 680px) {
-  .topbar #engine,
-  .topbar .divider {
-    display: none;
-  }
-  .registry-link {
-    font-size: 13px;
-    padding: 5px 8px;
-    margin: 0 3px;
-  }
-}
 .divider {
   display: block;
   width: 1px;
@@ -255,7 +221,7 @@ footer,
   height: 21px;
 }
 .topbar .divider {
-  margin: 0 10px 0 15px;
+  margin-inline: 10px;
   height: 22px;
 }
 #engine {
@@ -281,16 +247,6 @@ footer,
 #engine.off i {
   background: #e6a041;
 }
-.heading {
-  margin: clamp(32px, 5.6vh, 66px) 0 28px;
-  gap: 12px;
-}
-.heading p {
-  font-size: 16px;
-  letter-spacing: -0.17px;
-  margin-top: 7px;
-  color: var(--body);
-}
 .outlined {
   border: 1px solid var(--line);
   box-shadow: 0 1px 3px #24365c09;
@@ -311,7 +267,7 @@ footer,
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: clamp(468px, 60vh, 664px);
+  height: clamp(440px, calc(100dvh - 410px), 720px);
   overflow: hidden;
 }
 .panel > header,
@@ -324,7 +280,7 @@ dialog header {
 .panel header button:last-child,
 .file-info button,
 dialog .close {
-  margin-right: -7px;
+  margin-inline-end: -7px;
 }
 .link {
   color: var(--accent);
@@ -341,55 +297,6 @@ dialog .close {
 }
 #copy {
   font-size: 13.5px;
-}
-.drop-area {
-  padding: 22px;
-  display: flex;
-  flex: 1;
-}
-#drop {
-  border-radius: 13px;
-  position: relative;
-  border: 1.5px dashed var(--dash);
-  background: var(--wash);
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.16s;
-  text-align: center;
-  isolation: isolate;
-}
-#drop::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle, var(--dots) 1px, transparent 1px) center/16px 16px;
-  mask-image: radial-gradient(ellipse 55% 52% at 50% 28%, #0009, transparent);
-}
-#drop:hover,
-.dragging #drop {
-  border-color: var(--accent);
-}
-.dragging #source {
-  box-shadow: 0 0 0 3px var(--accent);
-}
-.art {
-  width: clamp(160px, 21vh, 210px);
-  margin: -7px 0 15px;
-  transition: transform 0.22s;
-}
-#drop:hover .art {
-  transform: translateY(-3px);
-}
-#drop p,
-.output p {
-  font-size: 14px;
-  letter-spacing: -0.1px;
-  margin-top: 6px;
 }
 .primary {
   background: linear-gradient(175deg, #416dff, #2753ef);
@@ -408,14 +315,6 @@ dialog .close {
   box-shadow: 0 3px 10px #163ad83b;
   color: white;
 }
-#browse {
-  margin-top: 23px;
-  font-size: 15px;
-  min-width: 166px;
-}
-#browse svg {
-  stroke-width: 2.1;
-}
 footer {
   min-height: 60px;
   padding: 0 24px;
@@ -423,14 +322,6 @@ footer {
   font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
-}
-#paste {
-  margin-left: -8px;
-  font-size: 13.5px;
-  gap: 9px;
-}
-#paste svg {
-  width: 17px;
 }
 .keys {
   gap: 5px;
@@ -455,16 +346,14 @@ kbd {
   justify-content: center;
   text-align: center;
 }
-.paper {
-  color: var(--icon);
-  width: 78px;
-  height: 78px;
-  margin-bottom: 11px;
+.output p {
+  font-size: 14px;
+  margin-top: 6px;
 }
 .output h3 {
   font-size: 17px;
   color: var(--body);
-  letter-spacing: -0.35px;
+
   font-weight: 600;
 }
 .counts {
@@ -482,7 +371,7 @@ kbd {
   font-weight: 530;
   position: relative;
   padding: 6px;
-  margin-right: -6px;
+  margin-inline-end: -6px;
   border-radius: 7px;
 }
 .direction svg {
@@ -524,7 +413,8 @@ kbd {
 .file-info div {
   min-width: 0;
 }
-#file-name {
+#file-name,
+#text-file-name {
   display: block;
   overflow: hidden;
   white-space: nowrap;
@@ -569,9 +459,9 @@ small {
   gap: 6px;
 }
 #actions > button {
-  margin-right: -7px;
+  margin-inline-end: -7px;
 }
-#stop {
+#text-stop {
   color: #d94e51;
 }
 #editor {
@@ -620,6 +510,10 @@ small {
   width: 100%;
   text-align: start;
 }
+.dark #message.warn {
+  color: #ffce7f;
+  background: #3b3020;
+}
 #message.warn {
   color: #a95b18;
   background: #fff6e6;
@@ -631,7 +525,7 @@ small {
   transform: translateX(-50%);
   background: #19233b;
   color: white;
-  max-width: 90%;
+  max-width: 92%;
   padding: 11px 18px;
   box-shadow: 0 6px 20px #14265021;
   border-radius: 10px;
@@ -717,21 +611,11 @@ form button {
   .topbar .wrap {
     height: 66px;
   }
-  .heading {
-    margin: 28px 0 22px;
-  }
   .panel {
-    height: clamp(430px, calc(100vh - 270px), 530px);
+    height: clamp(375px, calc(100dvh - 375px), 460px);
   }
   .panel > header {
     min-height: 60px;
-  }
-  .drop-area {
-    padding: 18px;
-  }
-  .art {
-    width: 155px;
-    margin-bottom: 8px;
   }
   footer {
     min-height: 54px;
@@ -741,20 +625,14 @@ form button {
   }
 }
 @media (max-width: 1000px) {
-  .wrap {
-    width: 93%;
-  }
   .panel > header,
   footer {
     padding: 0 18px;
   }
-  .drop-area {
-    padding: 16px;
-  }
 }
 @media (max-width: 850px) {
   .wrap {
-    max-width: 620px;
+    max-width: 760px;
     width: 91%;
   }
   .topbar .wrap {
@@ -769,25 +647,13 @@ form button {
     width: 33px;
     height: 33px;
   }
-  .heading {
-    margin: 28px 0 22px;
-  }
-  .heading p {
-    font-size: 14px;
-  }
   .panel {
     height: 438px;
   }
   .panel > header {
     min-height: 58px;
   }
-  .art {
-    width: 150px;
-  }
   #result {
-    height: 365px;
-  }
-  #result:has(#editor:not([hidden])) {
     height: 475px;
   }
   footer {
@@ -795,23 +661,6 @@ form button {
   }
 }
 @media (max-width: 550px) {
-  .heading {
-    position: relative;
-  }
-  .heading h1 {
-    padding-right: 106px;
-  }
-  .heading p {
-    font-size: 13px;
-  }
-  .heading .outlined {
-    position: absolute;
-    right: 0;
-    top: 1px;
-    font-size: 13px;
-    padding: 7px 10px;
-    height: 38px;
-  }
   .topbar .tools {
     gap: 1px;
   }
@@ -839,7 +688,6 @@ form button {
   h3 {
     font-size: 18px;
   }
-  #drop p,
   .output p {
     font-size: 12px;
   }
@@ -851,9 +699,6 @@ form button {
     font-size: 12px;
     align-items: flex-start;
     text-align: start;
-  }
-  .drop-area {
-    padding: 13px;
   }
   .panel {
     height: 414px;
@@ -873,6 +718,9 @@ form button {
     font-size: 0;
     gap: 0;
   }
+  #editor {
+    padding: 14px 16px;
+  }
   #toast {
     width: max-content;
   }
@@ -887,17 +735,8 @@ form button {
     width: 29px;
     height: 29px;
   }
-  .registry-link {
-    font-size: 12px;
-    padding: 4px 6px;
-  }
-  .registry-link svg {
-    display: none;
-  }
 }
 @media (max-width: 370px) {
-  #engine,
-  .topbar .divider,
   .keys,
   .direction svg:first-child {
     display: none;

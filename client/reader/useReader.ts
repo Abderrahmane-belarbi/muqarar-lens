@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { openDocument } from '../processing/document.ts';
 import { useUnsaved } from '../common/ui';
-import { extract, type Source, type Settings } from './extract';
+import type { Source, Settings } from './extract';
 
 function preferences(): Settings {
   try {
@@ -22,6 +21,7 @@ export function useReader() {
   const [settings, setSettings] = useState(preferences);
   const [text, setText] = useState('');
   const [changed, setChanged] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState('');
   const [message, setMessage] = useState('');
@@ -43,7 +43,7 @@ export function useReader() {
     setChanged(modified);
   }
   function discard() {
-    return !dirty.current || confirm('Discard your edits to the extracted text?');
+    return !dirty.current || confirm('هل تريد تجاهل تعديلاتك على النص المستخرج؟');
   }
   function reset() {
     task.current?.abort();
@@ -65,6 +65,8 @@ export function useReader() {
     setBusy(true);
     setWarn(false);
     try {
+      const { extract } = await import('./extract');
+      if (!active()) return;
       const summary = await extract(document, settings, controller.signal, {
         showPage(page, canvas) {
           if (active()) setImage({ page, canvas });
@@ -84,8 +86,8 @@ export function useReader() {
       if (active()) {
         setMessage(
           error instanceof Error
-            ? error.message.replace('Failed to fetch', 'Connection lost. Check the Muqarar Lens window.')
-            : 'Read failed',
+            ? error.message.replace('Failed to fetch', 'انقطع الاتصال. تحقّق من نافذة تشغيل البرنامج.')
+            : 'تعذّرت القراءة.',
         );
         setWarn(true);
       }
@@ -96,18 +98,23 @@ export function useReader() {
       }
     }
   }
-  async function select(file?: File) {
-    if (!file) return;
+  async function select(source?: File | (() => Promise<File>)) {
+    if (!source) return;
     const request = ++selection.current;
+    setOpening(true);
     try {
+      const file = typeof source === 'function' ? await source() : source;
+      const { openDocument } = await import('../processing/document.ts');
       const document = await openDocument(file);
       if (request !== selection.current || !discard()) return document.close();
       reset();
       setCurrent({ file, document });
-      await read(document);
+      void read(document);
     } catch (error) {
       if (request === selection.current)
-        setToast(error instanceof Error ? error.message : 'Unable to open file.');
+        setToast(error instanceof Error ? error.message : 'تعذّر فتح الملف.');
+    } finally {
+      if (request === selection.current) setOpening(false);
     }
   }
   async function move(delta: number) {
@@ -119,7 +126,7 @@ export function useReader() {
       const { canvas } = await current.document.read(page, settings, controller.signal);
       if (canvas && !controller.signal.aborted) setImage({ page, canvas });
     } catch {
-      if (!controller.signal.aborted) setToast('Could not open this page.');
+      if (!controller.signal.aborted) setToast('تعذّر فتح الصفحة.');
     }
   }
   function save(value: Settings) {
@@ -129,7 +136,7 @@ export function useReader() {
     } catch {
       /* Preferences are optional. */
     }
-    setToast(current ? 'Settings saved for the next extraction.' : 'Settings saved.');
+    setToast(current ? 'حُفظت الإعدادات للقراءة التالية.' : 'حُفظت الإعدادات.');
   }
   return {
     current,
@@ -137,6 +144,7 @@ export function useReader() {
     text,
     edit,
     busy,
+    opening,
     phase,
     warn,
     message,
@@ -149,6 +157,7 @@ export function useReader() {
     clear() {
       if (discard()) {
         selection.current++;
+        setOpening(false);
         reset();
       }
     },

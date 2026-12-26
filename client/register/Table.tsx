@@ -1,14 +1,14 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { HEADERS } from '../../shared/records.ts';
 import { elapsed } from '../common/elapsed';
 import { Icon } from '../common/ui';
 import { summarize, useRegister, type RowView } from './entries';
-import { RowEditor } from './RowEditor';
+const RowEditor = lazy(() => import('./RowEditor'));
 
 const pageSize = 50;
-type Props = { locked: boolean; busy: boolean; reset: () => void };
+type Props = { locked: boolean; busy: boolean; reset: () => void; download: () => void };
 
-export const Table = memo(function Table({ locked, busy, reset }: Props) {
+export const Table = memo(function Table({ locked, busy, reset, download }: Props) {
   const rows = useRegister((s) => s.rows);
   const imported = useRegister((s) => s.imported);
   const [filter, setFilter] = useState(false);
@@ -73,6 +73,15 @@ export const Table = memo(function Table({ locked, busy, reset }: Props) {
             }}
           >
             سجل جديد
+          </button>
+          <button
+            className="primary"
+            id="download"
+            disabled={busy || !rows.length}
+            onClick={() => download()}
+          >
+            <Icon name="download" />
+            تنزيل Excel
           </button>
         </div>
       </header>
@@ -153,13 +162,15 @@ export const Table = memo(function Table({ locked, busy, reset }: Props) {
         </div>
       )}
       {editing !== undefined && (
-        <RowEditor
-          editing={editing}
-          close={() => {
-            if (editing === null) atEnd();
-            setEditing(undefined);
-          }}
-        />
+        <Suspense fallback={<p role="status">جارٍ فتح الصف…</p>}>
+          <RowEditor
+            editing={editing}
+            close={() => {
+              if (editing === null) atEnd();
+              setEditing(undefined);
+            }}
+          />
+        </Suspense>
       )}
     </section>
   );

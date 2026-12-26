@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { useUnsaved } from '../common/ui';
 import { importWorkbook, exportWorkbook } from './excel';
 import { useRegister, type Entry } from './entries';
@@ -11,27 +11,32 @@ export function useBatch() {
   const [job, setJob] = useState<AbortController>();
   const imported = useRegister((s) => s.imported);
   const dirty = useRegister((s) => s.dirty);
-  const count = useRegister((s) => s.rows.length);
   const defaults = useRef<Options>({ manual: false, mode: 'visual', archive: true, save: false });
   const busy = books || !!job || files.length > 0;
   useUnsaved(dirty || busy);
-  const message = (text: string, alert = false) =>
-    setNotice((old) => (old.text === text && old.alert === alert ? old : { text, alert }));
-  async function excel(file?: File) {
-    if (busy) return false;
-    setBooks(true);
-    message(file ? 'جارٍ التحقّق من السجل السابق…' : 'جارٍ إنشاء ملف Excel…');
-    try {
-      const info = await (file ? importWorkbook(file) : exportWorkbook());
-      message(info, !file && info.includes('للمراجعة'));
-      return true;
-    } catch (e) {
-      message(e instanceof Error ? e.message : 'تعذّر الوصول إلى خدمة Excel.', true);
-      return false;
-    } finally {
-      setBooks(false);
-    }
-  }
+  const message = useCallback(
+    (text: string, alert = false) =>
+      setNotice((old) => (old.text === text && old.alert === alert ? old : { text, alert })),
+    [],
+  );
+  const excel = useCallback(
+    async (file?: File) => {
+      if (busy) return false;
+      setBooks(true);
+      message(file ? 'جارٍ التحقّق من السجل السابق…' : 'جارٍ إنشاء ملف Excel…');
+      try {
+        const info = await (file ? importWorkbook(file) : exportWorkbook());
+        message(info, !file && info.includes('للمراجعة'));
+        return true;
+      } catch (e) {
+        message(e instanceof Error ? e.message : 'تعذّر الوصول إلى خدمة Excel.', true);
+        return false;
+      } finally {
+        setBooks(false);
+      }
+    },
+    [busy, message],
+  );
   async function accept(incoming: File[], bookOnly = false) {
     if (busy || !incoming.length || document.querySelector('dialog[open]')) return;
     const sheets = incoming.filter((f) => /\.xlsx$/i.test(f.name));
@@ -45,21 +50,6 @@ export function useBatch() {
     if (sheets.length && !(await excel(sheets[0]))) return;
     setFiles(incoming.filter((file) => file !== sheets[0]));
   }
-  const onDrop = useEffectEvent((event: DragEvent) => {
-    if (event.defaultPrevented) return;
-    event.preventDefault();
-    void accept(Array.from(event.dataTransfer?.files ?? []));
-  });
-  useEffect(() => {
-    const prevent = (event: Event) => event.preventDefault();
-    const drop = (event: DragEvent) => onDrop(event);
-    window.addEventListener('dragover', prevent);
-    window.addEventListener('drop', drop);
-    return () => {
-      window.removeEventListener('dragover', prevent);
-      window.removeEventListener('drop', drop);
-    };
-  }, []);
   async function begin(options: Options) {
     defaults.current = options;
     const controller = new AbortController();
@@ -97,9 +87,8 @@ export function useBatch() {
     books,
     defaults: defaults.current,
     imported,
-    count,
     accept,
     reset,
-    download: () => excel(),
+    download: excel,
   };
 }

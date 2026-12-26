@@ -6,8 +6,8 @@ export function Icon({ name }: { name: string }) {
     </svg>
   );
 }
-export function Header({ onHelp }: { onHelp?: () => void }) {
-  const registry = !onHelp;
+export function Header() {
+  const [help, setHelp] = useState(false);
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('theme') === 'dark';
@@ -47,63 +47,37 @@ export function Header({ onHelp }: { onHelp?: () => void }) {
       className={offline ? 'off' : ''}
       title={
         offline
-          ? 'Check the llama.cpp and Nuqta model folders. Selectable PDFs still work.'
+          ? 'تحقّق من مجلدَي llama.cpp وNuqta. ما زالت قراءة النص المضمّن في PDF متاحة.'
           : 'Nuqta OCR · llama.cpp'
       }
     >
       <i />
-      {offline
-        ? registry
-          ? 'تحقق من المحرّك'
-          : 'Check engine'
-        : registry
-          ? 'معالجة محلية'
-          : 'Local mode'}
+      {offline ? 'تحقّق من المحرّك' : 'معالجة محلية'}
     </div>
   );
   return (
     <header className="topbar">
       <div className="wrap">
-        {registry ? (
-          <a href="/" dir="ltr" lang="en" className="brand">
-            {logo}
-          </a>
-        ) : (
-          <div className="brand">{logo}</div>
-        )}
+        <div className="brand" dir="ltr" lang="en">
+          {logo}
+        </div>
         <div className="tools">
-          {registry ? (
-            <>
-              {engine}
-              <a className="registry-link" href="/">
-                <Icon name="text" />
-                استخراج النص
-              </a>
-            </>
-          ) : (
-            <>
-              <a
-                href="/register"
-                className="registry-link"
-                dir="rtl"
-                lang="ar"
-                target="_blank"
-                rel="noopener"
-              >
-                <Icon name="sheet" />
-                سجل Excel
-              </a>
-              {engine}
-              <span className="divider" />
-              <button className="icon" id="help" aria-label="Help" title="Help" onClick={onHelp}>
-                <Icon name="help" />
-              </button>
-            </>
-          )}
+          {engine}
+          <span className="divider" />
+          <button
+            className="icon"
+            id="help"
+            aria-label="دليل الاستخدام"
+            title="دليل الاستخدام"
+            onClick={() => setHelp(true)}
+          >
+            <Icon name="help" />
+          </button>
           <button
             className="icon"
             id="theme"
-            aria-label={registry ? 'تبديل المظهر' : 'Toggle dark mode'}
+            aria-label="تبديل المظهر"
+            title="تبديل المظهر"
             aria-pressed={dark}
             onClick={() => setDark(!dark)}
           >
@@ -111,6 +85,33 @@ export function Header({ onHelp }: { onHelp?: () => void }) {
           </button>
         </div>
       </div>
+      {help && (
+        <Modal id="instructions" label="دليل الاستخدام" close={() => setHelp(false)}>
+          <header>
+            <h2>دليل الاستخدام</h2>
+            <button className="icon close" aria-label="إغلاق" onClick={() => setHelp(false)}>
+              <Icon name="close" />
+            </button>
+          </header>
+          <div className="guide">
+            <h3>بيانات المقررات</h3>
+            <p>
+              أرفق سجل Excel سابقًا إن أردت إكماله. أضف الصور أو ملفات PDF ثم اختر الاعتماد التلقائي أو
+              مراجعة التحديدات. تظهر كل صفحة في صف مستقل. اضغط على الصف لتصحيح البيانات قبل تنزيل السجل.
+            </p>
+            <h3>النص الكامل</h3>
+            <p>
+              اختر ملفًا واحدًا أو الصق صورة باستخدام <bdi>Ctrl + V</bdi>. تبدأ القراءة تلقائيًا وتظهر
+              الصفحات في محرّر واحد. راجع الأسماء والأرقام، ثم انسخ النص أو نزّله بصيغة TXT.
+            </p>
+            <h3>التبديل والحفظ</h3>
+            <p>
+              يمكنك العودة إلى النتيجتين في هذا التبويب. يتذكّر البرنامج آخر نمط اخترته. نزّل نتائجك قبل
+              تحديث الصفحة أو إغلاقها.
+            </p>
+          </div>
+        </Modal>
+      )}
     </header>
   );
 }

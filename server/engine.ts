@@ -50,9 +50,7 @@ process.on('exit', unload);
 
 async function launch() {
   if (!installed())
-    throw new Error(
-      'Check that llama-server.exe and both Nuqta GGUF files are in their original folders.',
-    );
+    throw new Error('تأكّد من وجود llama-server.exe وملفّي Nuqta GGUF في مجلداتها الأصلية.');
   const port = await freePort();
   const url = 'http://127.0.0.1:' + port;
   const child = spawn(
@@ -125,7 +123,7 @@ async function launch() {
     await sleep(300);
   }
   unload();
-  throw new Error('Nuqta could not load. Close memory-intensive apps and retry.');
+  throw new Error('تعذّر تحميل نموذج القراءة. أغلق البرامج التي تستهلك ذاكرة كبيرة وأعد المحاولة.');
 }
 
 // Stop degenerate generation, without suppressing normal repeated punctuation in tables.
@@ -148,7 +146,7 @@ async function* events(response: Response) {
     const data = line.slice(5).trim();
     if (data === '[DONE]') return;
     const event = JSON.parse(data);
-    if (event.error) throw new Error('The model could not process this page.');
+    if (event.error) throw new Error('تعذّرت معالجة هذه الصفحة.');
     if (event.choices?.[0]) yield event.choices[0];
   }
 }
@@ -175,7 +173,7 @@ export async function recognize(
       await launch();
     }
     signal.throwIfAborted();
-    if (!engine) throw Error('Nuqta stopped. Try again.');
+    if (!engine) throw Error('توقّف محرك القراءة. أعد المحاولة.');
     emit({ state: 'reading' });
     const url = 'data:image/png;base64,' + bytes.toString('base64');
     const prompt =
@@ -213,7 +211,7 @@ export async function recognize(
     });
     if (!response.ok) {
       await response.body?.cancel();
-      throw new Error('The model rejected this page. Try a smaller image or Fast mode.');
+      throw new Error('لم يقبل النموذج هذه الصفحة. جرّب صورة أصغر أو القراءة السريعة.');
     }
     let text = '',
       prefix = '',
@@ -229,19 +227,17 @@ export async function recognize(
       if (token) {
         text += token;
         if (looping(text))
-          throw new Error(
-            'Repetition detected. Review the partial text or try another quality setting.',
-          );
+          throw new Error('اكتُشف تكرار في النص. راجع الجزء المستخرج أو غيّر جودة القراءة.');
         emit({ text: token });
       }
       if (event.finish_reason === 'length')
-        throw new Error('The page reached the output limit. Split the image into smaller sections.');
+        throw new Error('بلغ النص الحد الأقصى للصفحة. قسّم الصورة إلى أجزاء أصغر.');
       if (event.finish_reason === 'stop') {
         emit({ done: true });
         return;
       }
     }
-    throw new Error('The model stopped before the page was complete. Retry to finish.');
+    throw new Error('توقّف المحرّك قبل اكتمال الصفحة. أعد القراءة لإكمالها.');
   } finally {
     busy = false;
     idle = setTimeout(unload, idleMs);

@@ -71,7 +71,7 @@ api.post('/ocr', body('image/png', '12mb'), image, async (req, res) => {
         error:
           error instanceof Error && !(error instanceof TypeError)
             ? error.message
-            : 'The local engine disconnected. Try extracting again.',
+            : 'انقطع الاتصال بالمحرّك المحلي. أعد المحاولة.',
       });
   } finally {
     clearInterval(heartbeat);

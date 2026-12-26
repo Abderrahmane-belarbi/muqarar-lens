@@ -27,6 +27,8 @@ try {
   assert.equal((await tab.request.post(url + '/api/excel/read')).status(), 415);
   await get('headers').getByText('رقم القرار').waitFor();
   await snap('register');
+  assert.ok(![...requested].some((path) => path.startsWith('/assets/Reader-')));
+  assert.equal(await get('mode-register').getAttribute('aria-pressed'), 'true');
   const download = async (name: string) => {
     const promise = tab.waitForEvent('download');
     await get('download').click();
@@ -55,6 +57,50 @@ try {
   assert.match(await get('rows').innerText(), /00037/);
   assert.match(await get('rows').innerText(), /=2\+2/);
   console.log('Opened first workbook');
+
+  // A single drop goes to the visible mode. Neither workspace should remount on a switch.
+  const previousName = await get('base').innerText();
+  const textPdf = await PDFDocument.create();
+  textPdf.addPage([420, 210]).drawText('Selectable PDF');
+  const fileBytes = Array.from(await textPdf.save());
+  async function dropPdf() {
+    await tab.evaluate((bytes) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(
+        new File([Uint8Array.from(bytes)], 'sample.pdf', { type: 'application/pdf' }),
+      );
+      document.body.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }),
+      );
+    }, fileBytes);
+  }
+  await get('mode-text').click();
+  await get('browse').waitFor();
+  assert.equal(await get('attach').count(), 0);
+  await dropPdf();
+  await get('retry').waitFor();
+  assert.equal(await get('editor').inputValue(), 'Selectable PDF');
+  await get('editor').fill('نص تجريبي محرّر');
+  await get('direction').selectOption('rtl');
+  await get('mode-register').click();
+  await get('attach').waitFor();
+  assert.equal(await get('base').innerText(), previousName);
+  assert.match(await get('rows').innerText(), /00037/);
+  await dropPdf();
+  await get('options').waitFor();
+  await tab.keyboard.press('Escape');
+  await get('mode-text').click();
+  assert.equal(await get('editor').inputValue(), 'نص تجريبي محرّر');
+  assert.equal(await get('direction').inputValue(), 'rtl');
+  assert.equal(await get('viewer').locator('canvas').count(), 1);
+  const keys = await tab.evaluate(() =>
+    Array.from(document.querySelectorAll('[id]'), (node) => node.id),
+  );
+  assert.equal(keys.length, new Set(keys).size);
+  await get('mode-register').click();
+  assert.equal(await get('rows').locator('tr').count(), 1);
+  console.log('Switch, single drop target, workbook, edits, and preview retained.');
+
   assert.ok(![...requested].some((path) => /\/decision-[\w-]+\.js$/.test(path)));
   await tab.route('**/api/detect', (route) => route.fulfill({ status: 503, body: '' }));
   const doc = await PDFDocument.create();

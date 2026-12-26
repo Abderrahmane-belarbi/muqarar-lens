@@ -1,3 +1,4 @@
+import { count, preparing, pageLabel } from './format';
 import { scan } from '../processing/ocr.ts';
 import { pageImage, type Source, separateEntries } from '../processing/document.ts';
 
@@ -9,15 +10,11 @@ type Progress = {
   text: (value: string) => void;
 };
 
-export function count(value: number, unit: string) {
-  return value.toLocaleString('en') + ' ' + unit + (value === 1 ? '' : 's');
-}
-
 export async function extract(source: Source, settings: Settings, signal: AbortSignal, view: Progress) {
   const start = performance.now();
   let page = 1,
     native = 0,
-    phase = 'Preparing page',
+    phase = preparing,
     result = '';
   function elapsed() {
     const seconds = Math.floor((performance.now() - start) / 1000);
@@ -25,7 +22,7 @@ export async function extract(source: Source, settings: Settings, signal: AbortS
   }
   function status(next = phase) {
     phase = next;
-    const prefix = source.pages > 1 ? 'Page ' + page + ' of ' + source.pages + ' · ' : '';
+    const prefix = source.pages > 1 ? pageLabel(page, source.pages) + ' · ' : '';
     if (!signal.aborted) view.status(prefix + phase + ' · ' + elapsed(), phase);
   }
   const timer = setInterval(() => status(), 1000);
@@ -40,7 +37,7 @@ export async function extract(source: Source, settings: Settings, signal: AbortS
   }
   try {
     for (page = 1; page <= source.pages; page++) {
-      status('Preparing page');
+      status(preparing);
       const skipPreview = page > 1 && page < source.pages;
       const input = await source.read(page, settings, signal, skipPreview);
       signal.throwIfAborted();
@@ -60,7 +57,7 @@ export async function extract(source: Source, settings: Settings, signal: AbortS
           signal.throwIfAborted();
           if (event.text) {
             if (result.length === beginning) {
-              status('Extracting text');
+              status('استخراج النص');
               if (result) result += '\n\n';
             }
             result += event.text;
@@ -68,10 +65,10 @@ export async function extract(source: Source, settings: Settings, signal: AbortS
           } else {
             status(
               event.state === 'loading'
-                ? 'Loading Nuqta 4B'
+                ? 'تحميل نموذج القراءة'
                 : event.state === 'waiting'
-                  ? 'Waiting for the current scan to finish'
-                  : 'Reading image',
+                  ? 'انتظار انتهاء القراءة الحالية'
+                  : 'قراءة الصورة',
             );
           }
         },
@@ -80,20 +77,20 @@ export async function extract(source: Source, settings: Settings, signal: AbortS
       result = result.slice(0, beginning) + separateEntries(result.slice(beginning));
     }
     signal.throwIfAborted();
-    if (!result.trim()) throw Error('No text found. Try a clearer file or High detail mode.');
+    if (!result.trim()) throw Error('لم يُعثر على نص. جرّب صورة أوضح أو اختر الجودة العالية.');
     return (
-      'Complete · ' +
-      (native === source.pages ? 'PDF text' : count(source.pages, 'page')) +
+      'اكتملت القراءة · ' +
+      (native === source.pages ? 'نص PDF مضمّن' : count(source.pages, 'page')) +
       ' · ' +
       elapsed()
     );
   } catch (error) {
     const reason = signal.aborted
-      ? 'Extraction stopped.'
+      ? 'توقّفت القراءة.'
       : error instanceof Error
         ? error.message
-        : 'Could not read this file.';
-    throw Error(reason + (result ? ' Showing partial text.' : ''));
+        : 'تعذّرت قراءة هذا الملف.';
+    throw Error(reason + (result ? ' يظهر الجزء الذي اكتملت قراءته فقط.' : ''));
   } finally {
     clearInterval(timer);
     cancelAnimationFrame(frame);

@@ -37,7 +37,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use('/api', api);
-app.get('/register', (_, res) => res.sendFile(join(dist, 'register.html')));
+app.get(['/register', '/register.html', '/reader'], (_, res) => res.sendFile(join(dist, 'index.html')));
 app.use('/assets', express.static(join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
 app.use(
   '/pdf',

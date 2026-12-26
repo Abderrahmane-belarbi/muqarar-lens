@@ -1,38 +1,9 @@
-body {
-  font:
-    14px/1.75 Noto,
-    Inter,
-    sans-serif;
-}
-.wrap {
-  max-width: 1460px;
-  width: 93%;
-}
-h1,
-h2,
-h3 {
-  letter-spacing: 0;
-  line-height: 1.6;
-}
-h1 {
-  font-size: 31px;
-}
-h3 {
-  font-size: 17px;
-}
-button {
-  line-height: 1.7;
-}
-.outlined {
-  position: static;
-}
 .primary:disabled {
   box-shadow: none;
   background: var(--faint);
   border-color: var(--line);
   color: var(--muted);
 }
-.intro,
 .notice,
 .actions,
 #navigation {
@@ -41,91 +12,12 @@ button {
   align-items: center;
   gap: 14px;
 }
-.intro {
-  margin: 30px 0 24px;
-}
-.intro p {
-  color: var(--body);
-  font-size: 15px;
-}
-.intro button {
-  flex-shrink: 0;
-}
-.upload-card {
-  text-align: right;
-  border-radius: 16px;
-  padding: 24px;
-  justify-content: flex-start;
-  gap: 18px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  min-width: 0;
-}
-.upload-card strong {
-  display: block;
-  font-size: 17px;
-  color: var(--ink);
-}
-.upload-card span span {
-  display: block;
-  font-weight: 450;
-  overflow-wrap: anywhere;
-  margin-top: 4px;
-}
-.upload-card small {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.upload-card strong small {
-  background: var(--faint);
-  padding: 1px 9px;
-  margin-right: 6px;
-  border-radius: 7px;
-}
-.badge {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  background: var(--mintbg);
-  color: var(--mint);
-  border-radius: 15px;
-  flex-shrink: 0;
-}
-.badge svg {
-  width: 27px;
-  height: 27px;
-}
-#choose {
-  background: var(--wash);
-  border: 1px dashed var(--dash);
-}
-#choose strong,
-#choose .badge {
-  color: var(--accent);
-}
-#choose .badge {
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-#choose:hover:enabled,
-.upload-card:hover:enabled,
-.upload-card.hover:enabled {
-  background: var(--faint);
-  border-color: var(--accent);
-}
-.upload-card:disabled {
-  opacity: 0.7;
-}
 .notice {
   padding: 12px 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
-  margin: -6px 0 18px;
+  margin: 0 0 18px;
   overflow-wrap: anywhere;
 }
 .notice.busy #status::before {
@@ -256,13 +148,13 @@ td > small {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.warn,
+.records .warn,
 #notes,
 .notice.alert {
   color: #86510a;
   background: #fff6e0;
 }
-.dark .warn,
+.dark .records .warn,
 .dark #notes,
 .dark .notice.alert {
   background: #3b3020;
@@ -271,7 +163,7 @@ td > small {
 #empty {
   text-align: center;
   border-top: 1px solid var(--line);
-  padding: 50px 18px;
+  padding: 34px 18px;
 }
 #empty svg {
   width: 36px;
@@ -284,14 +176,6 @@ td > small {
   padding: 8px 20px;
   border-top: 1px solid var(--line);
   color: var(--body);
-}
-.footnote {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: center;
-  margin: 20px auto;
-  font-size: 13px;
 }
 #review {
   width: min(96vw, 1350px);
@@ -432,14 +316,6 @@ td > small {
   margin: 8px 0;
 }
 @media (max-width: 850px) {
-  .upload-card {
-    padding: 15px;
-    gap: 10px;
-  }
-  .badge {
-    width: 38px;
-    height: 38px;
-  }
   .review-grid {
     display: flex;
     flex-direction: column-reverse;
@@ -452,27 +328,8 @@ td > small {
   }
 }
 @media (max-width: 660px) {
-  .intro {
-    align-items: stretch;
-    flex-direction: column;
-    margin: 18px auto 14px;
-    gap: 10px;
-  }
-  .upload-card strong {
-    font-size: 15px;
-  }
-  .upload-card span span,
-  .intro p {
-    font-size: 13px;
-  }
-  h1 {
-    font-size: 25px;
-  }
   .records header {
     padding: 12px;
-  }
-  .badge {
-    display: none;
   }
   .records .tools button {
     padding: 6px;

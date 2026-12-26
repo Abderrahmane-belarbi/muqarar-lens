@@ -79,7 +79,7 @@ function Original({ row }: { row: Entry }) {
   );
 }
 const names = ['number', 'issue', 'effective', 'title', 'kind', 'article', 'person'];
-export function RowEditor({ editing, close }: { editing: RowView | null; close: () => void }) {
+export default function RowEditor({ editing, close }: { editing: RowView | null; close: () => void }) {
   const row = editing?.row;
   const [values, setValues] = useState<string[]>(() => row?.values.slice() ?? emptyValues());
   const [linked, setLinked] = useState(row?.linked ?? true);

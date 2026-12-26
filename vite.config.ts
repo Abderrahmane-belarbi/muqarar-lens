@@ -5,6 +5,6 @@ import tailwind from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [react(), tailwind()],
   build: {
-    rollupOptions: { external: ['/pdf/build/pdf.min.mjs'], input: ['index.html', 'register.html'] },
+    rollupOptions: { external: ['/pdf/build/pdf.min.mjs'] },
   },
 });

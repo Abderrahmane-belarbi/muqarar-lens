@@ -66,7 +66,7 @@ test('OCR preserves Arabic across fragmented network chunks and reports incomple
   body = '{"text":"غير مكتمل"}\n';
   await assert.rejects(
     scan(image, signal, () => {}),
-    /Connection interrupted/,
+    /انقطع الاتصال/,
   );
 });
 

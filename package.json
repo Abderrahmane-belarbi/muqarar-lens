@@ -13,7 +13,7 @@
     "check": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "test:browser": "node tests/browser.ts && node tests/register-browser.ts && node tests/review-browser.ts && node tests/zoom-browser.ts",
-    "format": "prettier --write client server shared scripts tests index.html register.html vite.config.ts",
+    "format": "prettier --write client server shared scripts tests index.html vite.config.ts",
     "test:real": "node tests/browser.ts --real"
   },
   "dependencies": {
