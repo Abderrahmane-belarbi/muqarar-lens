@@ -1,5 +1,6 @@
 import { saveBlob } from '../common/ui';
 import { summarize, useRegister, type Entry } from './entries';
+import { UNCLASSIFIED } from '../../shared/decisionTypes.ts';
 
 const xlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 async function request(file?: File) {
@@ -30,7 +31,7 @@ export async function importWorkbook(file: File) {
     seconds: values[8],
     imageId: values[9],
     prior: true,
-    notes: [],
+    notes: values[4] === UNCLASSIFIED ? ['راجع نوع المقرر غير المصنف.'] : [],
     linked: false,
   }));
   const fingerprints = new Set(previous.map((r) => r.signature?.split(':')[1]).filter(Boolean));

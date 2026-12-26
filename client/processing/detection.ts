@@ -209,6 +209,7 @@ export async function readFields<T extends Encodable>(
     text[i] = text[i].trim();
     if (live) {
       const { values, linked } = parsed();
+      if (i < 2) values[4] = '';
       // Wait for the articles before applying the default effective date.
       if (linked && i < 4) values[2] = '';
       live.values(values);

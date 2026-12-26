@@ -1,5 +1,8 @@
-import { cleanText, normalize, marks, originalIndex } from './arabic.ts';
+import { cleanText, normalize, originalIndex } from './arabic.ts';
 import { dates, dateValue, datePattern, readDates } from './dates.ts';
+import { classifyDecision } from './decisionTypes.ts';
+
+export { TYPES } from './decisionTypes.ts';
 
 export const HEADERS = [
   'رقم القرار',
@@ -10,36 +13,8 @@ export const HEADERS = [
   'المادة الأولى',
   'الاسم الكامل',
 ];
-export const TYPES = [
-  'ترقية',
-  'ترتيب',
-  'إدماج',
-  'نقل',
-  'إستقالة',
-  'تقاعد',
-  'إنتداب',
-  'تعيين',
-  'إنهاء مهام',
-];
 export const CROP_LABELS = [HEADERS[0], HEADERS[1], HEADERS[3], HEADERS[5], 'المواد الأخرى'];
 export const emptyValues = () => HEADERS.map(() => '');
-
-const typeRules: [number, RegExp][] = [
-  [8, /(?:انهاء|تنهي|انهي|تنهيه|ينهي)\s*(?:ال)?مهام/],
-  [4, /استقال|يستقيل/],
-  [5, /تقاعد/],
-  [6, /انتداب|ينتدب|تنتدب/],
-  [0, /ترقيه|(?:^|\s)[يت]رقي(?:\s|$)/],
-  [1, /ترتيب|(?:^|\s)[يت]رتب/],
-  [2, /ادماج|(?:^|\s)[يت]دمج/],
-  [3, /(?:^|\s)(?:ال|ب|[يت])?نقل/],
-  [7, /تعيين|(?:^|\s)[يت]عين/],
-];
-function category(text: string) {
-  const t = normalize(text).replace(/[:،.]/g, ' ');
-  const rule = typeRules.find(([, re]) => re.test(t));
-  return rule ? TYPES[rule[0]] : '';
-}
 
 function personName(article: string) {
   const marker = /(?:^|[\s:،])(?:السيد[ةه]?|المعني[ةه]?)\s*[:\-،]?\s+/gu;
@@ -67,8 +42,11 @@ function readHeader(header: string, isolated: boolean, notes: string[]) {
   const afterMinister = minister < 0 ? '' : header.slice(minister);
   if (minister >= 0) header = header.slice(0, minister).trim();
   const key = normalize(header);
-  const start = key.search(/مستخرج\s+من|(?:ال)?مقرر|(?:ال)?قرار/);
-  const main = start < 0 ? '' : header.slice(start);
+  const start = key.search(
+    /مستخرج\s+من|محضر\s+(?:اجتماع|جلسه)|(?:(?:تعديل|تصحيح|الغاء)\s+)?(?:ال)?(?:مقرر|قرار)/,
+  );
+  const offset = start < 0 ? header.length : originalIndex(header, start);
+  const main = header.slice(offset);
   const label = normalize(main);
   const extract = /مستخرج|الجماعي/.test(label);
   const explicit =
@@ -76,7 +54,7 @@ function readHeader(header: string, isolated: boolean, notes: string[]) {
     key.match(
       /(?:رقم\s+ال(?:مقرر|قرار)\s*[:.،-]?\s*|(?:مقرر|قرار)\s*(?:وزاري\s*)?(?:رقم\s*[:.،-]?\s*|عدد\s*|(?=\d)))(\d{1,8})(?!\d)/,
     );
-  const prefix = start < 0 ? header : header.slice(0, start);
+  const prefix = header.slice(0, offset);
   // An extract often quotes another decision and another date in its title.
   // Neither is the stamp of the extract itself.
   const candidates = dates(key).filter(
@@ -94,12 +72,9 @@ function readHeader(header: string, isolated: boolean, notes: string[]) {
     .match(/^\s*[-.:،]?\s*(\d(?:\s?\d){0,7})(?!\d)/);
   if (isolated && stamp) digits = stamp[1].replace(/\s/g, '');
   if (!digits && explicit) digits = explicit[1];
-  const endNumber =
-    !explicit &&
-    label
-      .replace(datePattern, (m) => ' '.repeat(m.length))
-      .trimEnd()
-      .match(/(?<!رقم)\s+(\d{2,7})$/);
+  const endNumber = explicit
+    ? null
+    : /(?<!رقم)\s+(\d{2,7})$/.exec(label.replace(datePattern, (m) => ' '.repeat(m.length)).trimEnd());
   const extra: string[] =
     normalize(prefix + ' ' + afterMinister)
       .replace(datePattern, ' ')
@@ -111,10 +86,9 @@ function readHeader(header: string, isolated: boolean, notes: string[]) {
     main ||
     header
       .split('\n')
-      .filter((s) => category(s))
-      .at(-1) ||
-    '';
-  if (main && endNumber) title = title.slice(0, endNumber.index);
+      .filter((s) => /[\u0621-\u064a]/.test(s))
+      .join(' ');
+  if (main && endNumber) title = title.slice(0, originalIndex(title, endNumber.index));
   title = title
     .replace(/\s+/gu, ' ')
     .trim()
@@ -142,8 +116,12 @@ function buildRecord(
 ) {
   const name = personName(article);
   if (name && !name.includes(' ')) notes.push('قد يكون الاسم غير مكتمل.');
-  const kind = category(title) || category(article);
-  const values = [number, time.issue, time.effective, title, kind, articleBody(article), name];
+  const body = articleBody(article);
+  const { type, note } = classifyDecision(title, body);
+  if (note) notes.push(note);
+  // A placeholder alone must never turn a failed read into a processed page.
+  const kind = number || time.issue || time.effective || title || body ? type : '';
+  const values = [number, time.issue, time.effective, title, kind, body, name];
   return { values, notes, linked: time.linked };
 }
 
@@ -192,7 +170,6 @@ export function parseRecord(raw: string, { isolated = false, uncertain = false, 
   const header = text
     .slice(0, cut)
     .split(/(?:بمقتض[ىي]|بناء\s+عل[ىي]|(?:^|\s)يـ*قـ*رر(?:\s|$))/u)[0]
-    .replace(marks, '')
     .trim();
   const body = text.slice(cut);
   const second =

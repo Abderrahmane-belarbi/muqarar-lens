@@ -27,7 +27,7 @@ test('YOLO keeps the two stamps separate from references in the title and dates 
     '2024-04-17',
     '2024-02-22',
     parts[2],
-    'ترتيب',
+    'إعادة ترتيب',
     'يرتب السيد أحمد محمد بصفة مدير.',
     'أحمد محمد',
   ]);

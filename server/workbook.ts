@@ -4,10 +4,30 @@ import JSZip from 'jszip';
 import { validSignature } from '../shared/fingerprints.ts';
 import { pageId, existingPagePath } from './archive.ts';
 import { pathToFileURL } from 'node:url';
-import { HEADERS, TYPES } from '../shared/records.ts';
+import { HEADERS } from '../shared/records.ts';
+import { TYPE_OPTIONS } from '../shared/decisionTypes.ts';
 
 const metadata = 'Nuqta Page ID';
 const extra = ['مدة الاستخراج (ثانية)', 'صورة المقرر'];
+const typeSheet = 'MuqararTypes';
+const typeRange = 'MuqararDecisionTypes';
+
+// Excel truncates inline validation lists over 255 characters.
+function addTypeList(book: ExcelJS.Workbook) {
+  const sheet = book.addWorksheet(typeSheet, { state: 'veryHidden' });
+  for (const type of TYPE_OPTIONS) sheet.addRow([type]);
+  book.definedNames.add(typeSheet + '!$A$1:$A$' + TYPE_OPTIONS.length, typeRange);
+}
+
+function isTypeList(sheet: ExcelJS.Worksheet) {
+  return (
+    sheet.name === typeSheet &&
+    sheet.state !== 'visible' &&
+    sheet.columnCount === 1 &&
+    sheet.rowCount === TYPE_OPTIONS.length &&
+    TYPE_OPTIONS.every((type, i) => sheet.getCell(i + 1, 1).value === type)
+  );
+}
 
 class InvalidRegister extends Error {}
 const day = 86400000;
@@ -89,9 +109,10 @@ export async function readRegister(input: ArrayBuffer | Uint8Array) {
       ? data.buffer
       : Uint8Array.from(data).buffer;
   await wb.xlsx.load(contents);
-  if (wb.worksheets.length !== 1)
+  const sheets = wb.worksheets.filter((sheet) => !isTypeList(sheet));
+  if (sheets.length !== 1)
     throw new InvalidRegister('أرفق سجلًا بورقة واحدة حتى لا تفقد أوراقًا عند التنزيل.');
-  const sheet = wb.worksheets[0];
+  const sheet = sheets[0];
   const width = sheet.columnCount;
   const headers =
     width === 10 ? [...HEADERS, metadata, ...extra] : width === 8 ? [...HEADERS, metadata] : HEADERS;
@@ -132,6 +153,7 @@ export async function writeRegister(rows: unknown) {
   const sheet = book.addWorksheet('المقررات', {
     views: [{ state: 'frozen', ySplit: 1, rightToLeft: true }],
   });
+  addTypeList(book);
   const extended = rows.some((row) => row[8] || row[9]);
   const annotated = extended || rows.some((row) => row[7]);
   const headers = extended
@@ -139,7 +161,7 @@ export async function writeRegister(rows: unknown) {
     : annotated
       ? [...HEADERS, metadata]
       : HEADERS;
-  const widths = [17, 18, 18, 45, 18, 70, 28, 18, 24, 49];
+  const widths = [17, 18, 18, 45, 28, 70, 28, 18, 24, 49];
   const data = rows.map((r, i) =>
     headers.map((_, j) => {
       const value = r[j] || '';
@@ -183,7 +205,7 @@ export async function writeRegister(rows: unknown) {
       row.getCell(5).dataValidation = {
         type: 'list',
         allowBlank: true,
-        formulae: ['"' + TYPES.join(',') + '"'],
+        formulae: [typeRange],
       };
       row.getCell(1).numFmt = '@';
       row.getCell(2).numFmt = row.getCell(3).numFmt = 'dd/mm/yyyy';

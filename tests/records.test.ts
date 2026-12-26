@@ -34,7 +34,7 @@ test('keep stamp, quoted reference and dates separate, preserve the text after t
     '2021-09-06',
     '2021-01-01',
     title,
-    'ترتيب',
+    'إعادة ترتيب',
     article.slice(article.indexOf(':') + 2),
     'عمر بن مثال',
   ]);
@@ -80,24 +80,22 @@ test('missing effective date inherits issue, unreadable or conflicting dates pro
   assert.ok(conflict.notes.length);
 });
 
-test('match the nine decision types in a title or a verb in article one', () => {
-  const variants = [
-    'يرقى',
-    'يرتب',
-    'يدمج',
-    'ينقل',
-    'تقبل استقالة',
-    'يحال على التقاعد',
-    'ينتدب',
-    'يعين',
-    'تنهى مهام',
-  ];
-  for (const [i, type] of TYPES.entries()) {
+test('match every menu label in the title and preserve article verb support', () => {
+  assert.equal(new Set(TYPES).size, 32);
+  for (const type of TYPES)
     assert.equal(parseRecord('مقرر ' + type + ' المادة الأولى: النص').values[4], type);
-    assert.equal(
-      parseRecord('المادة الأولى: ' + variants[i] + ' السيد عمر سالم في الرتبة.').values[4],
-      type,
-    );
+  for (const [type, verb] of Object.entries({
+    ترقية: 'يرقى',
+    ترتيب: 'يرتب',
+    إدماج: 'يدمج',
+    نقل: 'ينقل',
+    استقالة: 'تقبل استقالة',
+    تقاعد: 'يحال على التقاعد',
+    انتداب: 'ينتدب',
+    تعيين: 'يعين',
+    'إنهاء مهام': 'تنهى مهام',
+  })) {
+    assert.equal(parseRecord('المادة الأولى: ' + verb + ' السيد عمر سالم في الرتبة.').values[4], type);
   }
 });
 

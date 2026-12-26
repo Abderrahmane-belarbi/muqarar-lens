@@ -46,7 +46,23 @@ try {
   assert.equal(await get('effective').inputValue(), '2025-02-03');
   await get('article').fill('=2+2');
   await get('person').fill('أحمد سعيد');
-  await get('kind').selectOption('نقل');
+  const kind = get('kind');
+  const options = get('kind-list').getByRole('option');
+  await kind.click();
+  assert.equal(await options.count(), 33);
+  await kind.fill('الإنتِـداب');
+  assert.deepEqual(await options.allTextContents(), ['انتداب']);
+  await kind.press('Enter');
+  assert.equal(await kind.inputValue(), 'انتداب');
+  await kind.click();
+  await kind.fill('بحث بلا نتيجة');
+  assert.equal(await options.count(), 0);
+  await kind.press('Escape');
+  assert.equal(await kind.inputValue(), 'انتداب');
+  await kind.click();
+  await kind.fill('نق');
+  await get('kind-list').getByText('نقل', { exact: true }).click();
+  assert.equal(await kind.inputValue(), 'نقل');
   await get('title').fill('مقرر نقل');
   await tab.locator('[type=submit]').click();
   const bytes = await download('first');
@@ -55,6 +71,7 @@ try {
   await previous(bytes);
   assert.equal(await get('rows').locator('tr').count(), 1);
   assert.match(await get('rows').innerText(), /00037/);
+  assert.match(await get('rows').innerText(), /نقل/);
   assert.match(await get('rows').innerText(), /=2\+2/);
   console.log('Opened first workbook');
 
@@ -108,7 +125,7 @@ try {
   let scanned = 0;
   await tab.route('**/api/ocr', (route) => {
     const text = [
-      'مقرر رقم 123 يتضمن ترقية المادة الأولى: ترقى السيدة ليلى بن عمر في رتبة مفتش ابتداء من 01 جانفي 2024. المادة الثانية: ينشر هذا المقرر. حرر بالجزائر في 23 مارس 2024',
+      'مقرر رقم 123 يتضمن ترقية وإعادة ترتيب المادة الأولى: ترقى السيدة ليلى بن عمر في رتبة مفتش ابتداء من 01 جانفي 2024. المادة الثانية: ينشر هذا المقرر. حرر بالجزائر في 23 مارس 2024',
       'مقرر رقم 124 يتضمن تعيين المادة الأولى: يعين السيد سمير حسن بصفة مدير. المادة الثانية: يسري مفعوله من تاريخ إمضائه. حرر في 24 مارس 2024',
     ][scanned++];
     return route.fulfill({
@@ -132,6 +149,13 @@ try {
   await get('preview').locator('canvas').waitFor();
   await snap('register-edit');
   assert.equal(await get('person').inputValue(), 'ليلى بن عمر');
+  assert.match(await get('notes').innerText(), /ترقية، إعادة ترتيب/);
+  assert.equal(await kind.inputValue(), 'ترقية');
+  await kind.click();
+  await kind.fill('ترتيب');
+  await kind.press('ArrowDown');
+  await kind.press('Enter');
+  assert.equal(await kind.inputValue(), 'إعادة ترتيب');
   assert.equal(await get('effective').inputValue(), '2024-01-01');
   await get('number').fill('00123');
   await tab.locator('[type=submit]').click();
@@ -141,12 +165,19 @@ try {
   await previous(next);
   assert.equal(await get('rows').locator('tr').count(), 3);
   assert.match(await get('rows').innerText(), /00037[\s\S]*00123[\s\S]*124/);
+  assert.equal(await get('rows').locator('tr').nth(1).locator('td').nth(5).innerText(), 'إعادة ترتيب');
   await get('rows').locator('tr').last().click();
   assert.equal(await get('issue').inputValue(), '2024-03-24');
   assert.equal(await get('effective').inputValue(), '2024-03-24');
   await get('cancel').click();
   await tab.setViewportSize({ width: 390, height: 844 });
   await snap('register-mobile');
+  await get('add').click();
+  await kind.click();
+  await snap('register-types-mobile');
+  await get('kind-list').getByText('غير مصنف').click();
+  assert.equal(await kind.inputValue(), 'غير مصنف');
+  await get('cancel').click();
   assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   console.log('Reopened all rows, no page errors.');

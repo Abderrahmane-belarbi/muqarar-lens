@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Icon, useCanvas } from '../common/ui';
 import { openDocument, pageImage } from '../processing/document.ts';
 import { previewCrops } from '../processing/detection.ts';
-import { TYPES, emptyValues } from '../../shared/records.ts';
+import { emptyValues } from '../../shared/records.ts';
+import { UNCLASSIFIED } from '../../shared/decisionTypes.ts';
+import TypePicker from './TypePicker';
 import { useRegister, type RowView, type Entry } from './entries';
 
 async function pageCanvas(row: Entry, signal: AbortSignal) {
@@ -88,7 +90,7 @@ export default function RowEditor({ editing, close }: { editing: RowView | null;
     return {
       id: names[i],
       value: values[i],
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const next = values.slice();
         next[i] = e.target.value;
         if (i === 1 && linked) next[2] = next[1];
@@ -117,7 +119,11 @@ export default function RowEditor({ editing, close }: { editing: RowView | null;
               first.current?.focus();
               return;
             }
-            useRegister.getState().save({ ...row, values, notes: [], reviewed: true, linked }, row);
+            const saved = values.slice();
+            saved[4] ||= UNCLASSIFIED;
+            useRegister
+              .getState()
+              .save({ ...row, values: saved, notes: [], reviewed: true, linked }, row);
             close();
           }}
         >
@@ -131,15 +137,7 @@ export default function RowEditor({ editing, close }: { editing: RowView | null;
               رقم القرار
               <input {...field(0)} type="text" dir="auto" maxLength={250} ref={first} />
             </label>
-            <label>
-              نوع المقرر
-              <select {...field(4)}>
-                <option value="">غير محدّد</option>
-                {[...new Set([...TYPES, values[4]])].filter(Boolean).map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </label>
+            <TypePicker value={values[4]} onChange={(type) => setValues(values.with(4, type))} />
           </div>
           <label>
             الاسم الكامل

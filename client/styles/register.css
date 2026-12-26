@@ -211,8 +211,7 @@ td > small {
   cursor: auto;
 }
 #fields input:not([type='checkbox']),
-#fields textarea,
-#fields select {
+#fields textarea {
   font-size: 14px;
   font-weight: 450;
   background: var(--surface);
@@ -233,6 +232,59 @@ td > small {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+.type-picker {
+  position: relative;
+}
+#fields .type-picker label {
+  margin-bottom: 4px;
+}
+#fields #kind {
+  padding-inline-end: 26px;
+  text-overflow: ellipsis;
+}
+.type-picker::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 11px;
+  top: 37px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+#kind-list {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 2;
+  width: max(100%, 225px);
+  max-height: min(34vh, 245px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 5px 0;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+#kind-list li {
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+#kind-list [role='option'] {
+  cursor: pointer;
+}
+#kind-list [aria-selected='true'] {
+  color: var(--accent);
+  font-weight: 650;
+}
+#kind-list .active,
+#kind-list [role='option']:hover {
+  background: var(--faint);
 }
 #fields #sync {
   flex-direction: row;
