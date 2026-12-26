@@ -1,0 +1,87 @@
+# Muqarar Lens v1.2 — publish source files only.
+# New files are private until a rule below explicitly allows them.
+*
+!/.gitignore
+!/.prettierrc
+!/README.md
+!/THIRD_PARTY.md
+!/Start Muqarar Lens.cmd
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vite.config.ts
+!/index.html
+!/register.html
+
+# Application, setup, and tests
+!/client/
+!/client/**/
+!/client/**/*.tsx
+!/client/**/*.ts
+!/client/**/*.css
+!/server/
+!/server/*.ts
+!/shared/
+!/shared/*.ts
+!/python/
+!/python/detect_fields.py
+!/python/requirements.txt
+!/scripts/
+!/scripts/setup.ts
+!/tests/
+!/tests/*.ts
+
+# Only these application assets may be published.
+!/public/
+!/public/logo.svg
+!/public/icons.svg
+!/public/files.svg
+
+# Keep these exclusions last, including inside allowed source directories.
+# Dependencies, generated files, and local settings
+node_modules/
+dist/
+.runtime/
+.venv/
+__pycache__/
+.test-output/
+.env
+.env.*
+*.log
+
+# OCR and YOLO runtimes, weights, and training data
+nuqta-ocr/
+llama.cpp/
+ocr-runtime/
+models/
+weights/
+datasets/
+labels/
+runs/
+*.gguf
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Original decisions, page images, corrections, exports, and backups
+outputs/
+uploads/
+scans/
+obb-corrections/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.sqlite*
+*.db
+*.zip
+*.7z
+*.rar
