@@ -47,7 +47,9 @@ export async function archivePage(png: Buffer) {
 }
 
 export async function servePage(req: Request, res: Response, id: string) {
-  if (req.headers['x-nuqta'] !== '1' || !pageId(id)) return res.writeHead(404).end();
+  // Excel opens links in the browser without the app's custom request header.
+  if ((!res.locals.networkOrigin && req.headers['x-nuqta'] !== '1') || !pageId(id))
+    return res.writeHead(404).end();
   const bytes = await readFile(existingPagePath(id));
   res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }).end(bytes);
 }

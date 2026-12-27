@@ -6,6 +6,9 @@
 !/README.md
 !/THIRD_PARTY.md
 !/Start Muqarar Lens.cmd
+!/Start Muqarar Network.cmd
+!/Allow Muqarar Network.cmd
+!/Trust Muqarar Client.cmd
 !/package.json
 !/package-lock.json
 !/tsconfig.json
@@ -46,6 +49,11 @@ __pycache__/
 .test-output/
 .env
 .env.*
+network.local.json
+*.cer
+*.pfx
+*.key
+*.pem
 *.log
 
 # OCR and YOLO runtimes, weights, and training data

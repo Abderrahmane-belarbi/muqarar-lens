@@ -1,7 +1,7 @@
 import { lazy, Suspense, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { HEADERS } from '../../shared/records.ts';
 import { elapsed } from '../common/elapsed';
-import { Icon } from '../common/ui';
+import { Icon, networkMode } from '../common/ui';
 import { summarize, useRegister, type RowView } from './entries';
 const RowEditor = lazy(() => import('./RowEditor'));
 
@@ -44,6 +44,7 @@ export const Table = memo(function Table({ locked, busy, reset, download }: Prop
             {rows.length > 0 &&
               (previous ? previous + ' سابق · ' + (rows.length - previous) + ' جديد · ' : '') +
                 'اضغط على الصف لمراجعته أو تعديله.'}
+            {networkMode && rows.length > 0 && ' عند تنزيل Excel تُحفظ نسخة على الخادم.'}
           </p>
         </div>
         <div className="tools">

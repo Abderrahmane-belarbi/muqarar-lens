@@ -43,6 +43,25 @@ test('exact identity depends on pixels and dimensions. Visual signals never coun
   assert.deepEqual(await new Fingerprints([row], 'off').check(image), {});
 });
 
+test('HTTP clients keep exactly the same page fingerprint as Web Crypto', async () => {
+  const pixels = Uint8ClampedArray.from({ length: 528 }, (_, i) => (i * 71) % 256).subarray(8, 520);
+  const image = {
+    width: 16,
+    height: 8,
+    getContext: () => ({ getImageData: () => ({ data: pixels }) }),
+  };
+  const key = await pageKey(image);
+  const native = Object.getOwnPropertyDescriptor(globalThis, 'crypto')!;
+  try {
+    Object.defineProperty(globalThis, 'crypto', { configurable: true, value: {} });
+    assert.equal(await pageKey(image), key);
+    const row = { signature: 'v1:' + key + ':' };
+    assert.equal((await new Fingerprints([row], 'exact').check(image)).exact, row);
+  } finally {
+    Object.defineProperty(globalThis, 'crypto', native);
+  }
+});
+
 test('corrections export locally as normalized YOLO OBB pairs without touching production samples', async () => {
   const root = resolve('.test-output');
   await mkdir(root, { recursive: true });

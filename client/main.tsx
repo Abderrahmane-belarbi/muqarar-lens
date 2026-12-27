@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Header, Icon } from './common/ui';
+import { Header, Icon, networkMode, developmentHttp } from './common/ui';
 import './styles/base.css';
 
 const Register = lazy(() => import('./register/Register'));
@@ -47,6 +47,15 @@ function App() {
     <>
       <Header />
       <main className="wrap">
+        {developmentHttp && (
+          <div
+            role="note"
+            className="mt-3 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+          >
+            <strong>وضع التطوير · HTTP</strong> — تُرسل الملفات وكلمات المرور دون تشفير. استخدم بيانات
+            تجريبية على شبكة معزولة.
+          </div>
+        )}
         <div className="mode-heading">
           <h1 id="mode-heading">ماذا تريد استخراجَه؟</h1>
           {busy && <span role="status">يمكنك التبديل بعد انتهاء المعالجة أو إيقافها</span>}
@@ -84,11 +93,26 @@ function App() {
           </Suspense>
         </div>
         <p className="privacy">
-          <Icon name="shield" />
-          تُعالَج الملفات على جهازك. احفظ النتائج قبل إغلاق الصفحة أو تحديثها.
+          {!developmentHttp && <Icon name="shield" />}
+          {networkMode ? (
+            <>
+              تُعالَج الملفات على خادم الشبكة <bdi>{location.hostname}</bdi>.
+            </>
+          ) : (
+            'تُعالَج الملفات على جهازك.'
+          )}{' '}
+          احفظ النتائج قبل إغلاق الصفحة أو تحديثها.
         </p>
       </main>
     </>
   );
 }
-createRoot(document.getElementById('root')!).render(<App />);
+const root = createRoot(document.getElementById('root')!);
+if (location.pathname === '/admin' || location.pathname === '/admin/') {
+  const NetworkAdmin = lazy(() => import('./NetworkAdmin'));
+  root.render(
+    <Suspense fallback="جارٍ التحميل…">
+      <NetworkAdmin />
+    </Suspense>,
+  );
+} else root.render(<App />);

@@ -86,15 +86,22 @@ export const validSignature = (value: unknown): value is string =>
   typeof value === 'string' && /^v1:[a-f0-9]{64}:(?:[a-f0-9]{16})?$/.test(value);
 const pixelsOf = (canvas: Page) =>
   canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+
+// On a LAN over HTTP, browsers disable SubtleCrypto. Keep the same v1 fingerprint.
+async function sha256(bytes: Uint8Array<ArrayBuffer>) {
+  if (globalThis.crypto?.subtle) return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const hashes = await import('@noble/hashes/sha2.js');
+  return hashes.sha256(bytes);
+}
+
 export async function pageKey(canvas: Page, pixels = pixelsOf(canvas)) {
   const { width, height } = canvas;
-  const digest = await crypto.subtle.digest('SHA-256', pixels);
   const identity = new Uint8Array(40);
-  identity.set(new Uint8Array(digest));
+  identity.set(await sha256(new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength)));
   const dims = new DataView(identity.buffer);
   dims.setUint32(32, width);
   dims.setUint32(36, height);
-  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', identity)));
+  return hex(await sha256(identity));
 }
 
 export class Fingerprints<T extends { signature?: string }> {

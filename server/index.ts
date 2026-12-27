@@ -3,26 +3,32 @@ import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
 import { api } from './routes.ts';
+import { readNetwork } from './clients.ts';
+import { startNetwork } from './network.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
-const port = z.coerce
-  .number()
-  .int()
-  .min(1)
-  .max(65535)
-  .parse(process.env.NUQTA_PORT ?? 4318);
+const network = process.argv.includes('--network') ? readNetwork(root) : undefined;
+const port =
+  network?.config.port ??
+  z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(65535)
+    .parse(process.env.NUQTA_PORT ?? 4318);
 const url = 'http://127.0.0.1:' + port;
-const app = express();
+export const app = express();
 app.disable('x-powered-by');
 
-// A local web page must not be able to read the archive through a foreign Host or Origin.
+// A verified LAN request carries the server's configured origin in Express locals.
 app.use((req, res, next) => {
   const host = req.get('host');
   const origin = req.get('origin');
   if (
-    (host !== '127.0.0.1:' + port && host !== 'localhost:' + port) ||
-    (origin && origin !== 'http://' + host)
+    !res.locals.networkOrigin &&
+    ((host !== '127.0.0.1:' + port && host !== 'localhost:' + port) ||
+      (origin !== undefined && origin !== 'http://' + host))
   ) {
     res.sendStatus(403);
     return;
@@ -37,6 +43,12 @@ app.use((req, res, next) => {
   next();
 });
 app.use('/api', api);
+const management = express.Router();
+app.use('/admin', management);
+export function mountAdmin(admin: express.Router) {
+  admin.get('/', (_, res) => res.sendFile(join(dist, 'index.html')));
+  management.use(admin);
+}
 app.get(['/register', '/register.html', '/reader'], (_, res) => res.sendFile(join(dist, 'index.html')));
 app.use('/assets', express.static(join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
 app.use(
@@ -68,22 +80,27 @@ function openBrowser() {
   if (process.argv.includes('--open'))
     spawn('explorer.exe', [url], { windowsHide: true, stdio: 'ignore' }).unref();
 }
-const server = app.listen(port, '127.0.0.1', () => {
-  console.log('Muqarar Lens v1.2  ' + url + '  •  Ctrl+C to stop');
-  openBrowser();
-});
-server.on('error', async (error) => {
-  if ('code' in error && error.code === 'EADDRINUSE') {
-    const status = await fetch(url + '/api/status', {
-      signal: AbortSignal.timeout(2500),
-      redirect: 'error',
-    })
-      .then((response) => response.json())
-      .catch(() => null);
-    if (status?.app === 'muqarar-lens' && status.version === '1.2.0') return openBrowser();
-  }
-  console.error('Could not open Muqarar Lens.', error.message);
-  process.exitCode = 1;
-});
-for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP', 'disconnect'])
-  process.once(event, () => process.exit());
+function start() {
+  const server = app.listen(port, '127.0.0.1', () => {
+    console.log('Muqarar Lens v1.2  ' + url + '  •  Ctrl+C to stop');
+    if (network) mountAdmin(startNetwork(app, root, network));
+    openBrowser();
+  });
+  server.on('error', async (error) => {
+    if (!network && 'code' in error && error.code === 'EADDRINUSE') {
+      const status = await fetch(url + '/api/status', {
+        signal: AbortSignal.timeout(2500),
+        redirect: 'error',
+      })
+        .then((response) => response.json())
+        .catch(() => null);
+      if (status?.app === 'muqarar-lens' && status.version === '1.2.0') return openBrowser();
+    }
+    console.error('Could not open Muqarar Lens.', error.message);
+    process.exitCode = 1;
+  });
+  for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP', 'disconnect'])
+    process.once(event, () => process.exit());
+}
+
+if (import.meta.main) start();

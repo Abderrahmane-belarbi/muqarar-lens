@@ -30,7 +30,13 @@ set "PATH=%NODE_DIR%;%PATH%"
 if not defined MUQARAR_PREVIOUS_PAGES if exist "%CD%\..\muqarar-lens\outputs\pages" set "MUQARAR_PREVIOUS_PAGES=%CD%\..\muqarar-lens\outputs\pages"
 "%NODE_DIR%\node.exe" scripts\setup.ts || goto failed
 if /i "%~1"=="--setup-only" exit /b 0
+if /i "%~1"=="--network" goto network
 "%NODE_DIR%\node.exe" server\index.ts --open
+if errorlevel 1 goto failed
+exit /b 0
+:network
+title Muqarar Lens - Network
+"%NODE_DIR%\node.exe" server\index.ts --network
 if errorlevel 1 goto failed
 exit /b 0
 :invalid

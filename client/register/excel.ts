@@ -66,10 +66,18 @@ export async function importWorkbook(file: File) {
 export async function exportWorkbook() {
   const response = await request();
   const { rows } = useRegister.getState();
-  saveBlob(await response.blob(), 'سجل المقررات ' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  const archived = response.headers.get('Content-Disposition')?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  const name = archived
+    ? decodeURIComponent(archived)
+    : 'سجل المقررات ' + new Date().toISOString().slice(0, 10) + '.xlsx';
+  saveBlob(await response.blob(), name);
   useRegister.setState({ dirty: false });
   const count = summarize(rows).filter((r) => r.notes.length).length;
   return (
-    'بدأ تنزيل نسخة تضمّ ' + rows.length + ' صف.' + (count ? ' تتضمّن ' + count + ' صف للمراجعة.' : '')
+    'بدأ تنزيل نسخة تضمّ ' +
+    rows.length +
+    ' صف.' +
+    (count ? ' تتضمّن ' + count + ' صف للمراجعة.' : '') +
+    (archived ? ' حُفظت نسخة مطابقة على الخادم.' : '')
   );
 }

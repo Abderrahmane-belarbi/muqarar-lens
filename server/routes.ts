@@ -4,7 +4,10 @@ import { storeCorrection } from './corrections.ts';
 import { detect, detectorInstalled } from './detector.ts';
 import { installed, recognize } from './engine.ts';
 import { workbook } from './excel.ts';
+import { WorkQueue } from './queue.ts';
 
+const detectionQueue = new WorkQueue();
+const readingQueue = new WorkQueue();
 export const api = Router();
 api.use((_req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -52,7 +55,7 @@ api.post('/detect', body('image/png', '12mb'), image, async (req, res) => {
   const abort = new AbortController();
   res.once('close', () => abort.abort());
   try {
-    res.json(await detect(req.body, abort.signal));
+    res.json(await detectionQueue.run(abort.signal, () => detect(req.body, abort.signal)));
   } catch {
     if (!res.destroyed) res.status(503).json({ error: 'تعذّر تشغيل كاشف الحقول المحلي.' });
   }
@@ -64,7 +67,11 @@ api.post('/ocr', body('image/png', '12mb'), image, async (req, res) => {
   const send = (event: unknown) => res.write(JSON.stringify(event) + '\n');
   const heartbeat = setInterval(() => res.write('\n'), 15000);
   try {
-    await recognize(req.body, abort.signal, send, req.get('X-Nuqta-Field'));
+    await readingQueue.run(
+      abort.signal,
+      () => recognize(req.body, abort.signal, send, req.get('X-Nuqta-Field')),
+      () => send({ state: 'waiting' }),
+    );
   } catch (error) {
     if (!abort.signal.aborted)
       send({

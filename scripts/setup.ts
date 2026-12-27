@@ -245,7 +245,7 @@ async function setup() {
   ]);
   console.log('[5/5] Nuqta OCR and vision weights ...');
   for (const [file, size, sha] of models) await obtain(join('nuqta-ocr', file), [hf + file, size, sha]);
-  console.log('Ready. All processing is local.');
+  console.log('Muqarar Lens is ready.');
 }
 try {
   await setup();

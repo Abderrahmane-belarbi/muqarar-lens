@@ -146,7 +146,7 @@ export async function readRegister(input: ArrayBuffer | Uint8Array) {
   return rows;
 }
 
-export async function writeRegister(rows: unknown) {
+export async function writeRegister(rows: unknown, base?: string) {
   checkRows(rows);
   if (!rows.length) throw new InvalidRegister('أضف مقررًا أولًا.');
   const book = new ExcelJS.Workbook();
@@ -168,10 +168,10 @@ export async function writeRegister(rows: unknown) {
       if (j === 1 || j === 2) return value ? new Date(readDate(value, i + 2) + 'T00:00:00Z') : null;
       if (j === 8) return value ? Number(value) : null;
       if ((j === 0 || j === 9) && r[9] && value) {
-        const path = existingPagePath(r[9]);
+        const path = base ? base + '/api/pages/' + r[9] : existingPagePath(r[9]);
         return {
           text: j === 0 ? value : path,
-          hyperlink: pathToFileURL(path).href,
+          hyperlink: base ? path : pathToFileURL(path).href,
           tooltip: 'فتح صورة المقرر',
         };
       }
@@ -234,24 +234,27 @@ export async function writeRegister(rows: unknown) {
 // A separate, short-lived local process keeps the OCR server responsive and
 // releases the spreadsheet engine's memory once the operation is complete.
 if (process.send) {
-  process.once('message', async ({ action, bytes }: { action: 'read' | 'write'; bytes: Buffer }) => {
-    let result;
-    try {
-      const data =
-        action === 'read'
-          ? Buffer.from(JSON.stringify(await readRegister(bytes)))
-          : Buffer.from(await writeRegister(JSON.parse(bytes.toString('utf8'))));
-      result = { data };
-    } catch (error) {
-      result = {
-        error:
-          error instanceof InvalidRegister
-            ? error.message
-            : action === 'read'
-              ? 'تعذّر فتح السجل. تأكّد من سلامة ملف ‎.xlsx وأنّه غير محمي بكلمة مرور.'
-              : 'تعذّر إنشاء ملف Excel. لم تتغيّر البيانات.',
-      };
-    }
-    process.send?.(result, () => process.disconnect());
-  });
+  process.once(
+    'message',
+    async ({ action, bytes, base }: { action: 'read' | 'write'; bytes: Buffer; base?: string }) => {
+      let result;
+      try {
+        const data =
+          action === 'read'
+            ? Buffer.from(JSON.stringify(await readRegister(bytes)))
+            : Buffer.from(await writeRegister(JSON.parse(bytes.toString('utf8')), base));
+        result = { data };
+      } catch (error) {
+        result = {
+          error:
+            error instanceof InvalidRegister
+              ? error.message
+              : action === 'read'
+                ? 'تعذّر فتح السجل. تأكّد من سلامة ملف ‎.xlsx وأنّه غير محمي بكلمة مرور.'
+                : 'تعذّر إنشاء ملف Excel. لم تتغيّر البيانات.',
+        };
+      }
+      process.send?.(result, () => process.disconnect());
+    },
+  );
 }

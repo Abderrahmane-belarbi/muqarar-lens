@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Upload, type WorkspaceProps } from '../common/Upload';
-import { Icon } from '../common/ui';
+import { Icon, networkMode } from '../common/ui';
 import { ReaderDialogs } from './ReaderDialogs';
 import { useReader } from './useReader';
 import { SourcePanel } from './SourcePanel';
@@ -19,7 +19,11 @@ async function sample() {
   ctx.fillText('تجربة استخراج النصوص', 600, 155);
   ctx.font = '44px Arial';
   ctx.fillText('هذه صفحة تجريبية لا تحتوي على بيانات شخصية.', 600, 260);
-  ctx.fillText('تجري معالجة الملفات محليًا على جهازك.', 600, 340);
+  ctx.fillText(
+    networkMode ? 'تجري معالجة الصور على خادم الشبكة.' : 'تجري معالجة الملفات محليًا على جهازك.',
+    600,
+    340,
+  );
   const blob = await encodePage(canvas);
   if (!blob) throw Error('تعذّر تجهيز المثال.');
   return new File([blob], 'sample.png', { type: 'image/png' });

@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+export const networkMode = !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+export const developmentHttp = networkMode && location.protocol === 'http:';
 export function Icon({ name }: { name: string }) {
   return (
     <svg aria-hidden="true">
@@ -52,7 +54,7 @@ export function Header() {
       }
     >
       <i />
-      {offline ? 'تحقّق من المحرّك' : 'معالجة محلية'}
+      {offline ? 'تحقّق من المحرّك' : networkMode ? 'معالجة عبر الشبكة' : 'معالجة محلية'}
     </div>
   );
   return (

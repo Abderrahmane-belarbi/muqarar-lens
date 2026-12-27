@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal } from '../common/ui';
+import { Modal, networkMode } from '../common/ui';
 import { useRegister } from './entries';
 import type { MatchMode } from '../../shared/fingerprints.ts';
 
@@ -67,8 +67,8 @@ export function BatchOptions({ count, defaults, begin, close }: Props) {
           <span>
             حفظ الصفحات المصحّحة للتدريب لاحقًا
             <small>
-              تُحفظ الصورة الكاملة والتحديدات محليًا في <bdi>outputs/obb-corrections</bdi> بعد إنهاء
-              المراجعة.
+              تُحفظ الصورة الكاملة والتحديدات {networkMode ? 'على الخادم' : 'محليًا'} في{' '}
+              <bdi>outputs/obb-corrections</bdi> بعد إنهاء المراجعة.
             </small>
           </span>
         </label>
@@ -86,7 +86,13 @@ export function BatchOptions({ count, defaults, begin, close }: Props) {
           <span>
             حفظ صورة مستقلة لكل صفحة وربطها بصفّ Excel
             <small>
-              تُحفظ الصفحات محليًا في <bdi>outputs/pages</bdi>. أبقِ المجلد في مكانه ليعمل الرابط.
+              {networkMode ? (
+                'تُحفظ الصور على الخادم. تتطلب روابط Excel تشغيله وتسجيل الدخول.'
+              ) : (
+                <>
+                  تُحفظ الصفحات محليًا في <bdi>outputs/pages</bdi>. أبقِ المجلد في مكانه ليعمل الرابط.
+                </>
+              )}
             </small>
           </span>
         </label>

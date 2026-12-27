@@ -47,7 +47,7 @@ export async function scan(
   while (true) {
     signal.throwIfAborted();
     const response = await fetch('/api/ocr', request);
-    if (!response.ok) throw new Error('تعذّرت قراءة الصورة محليًا. جرّب القراءة السريعة.');
+    if (!response.ok) throw new Error('تعذّرت قراءة الصورة. جرّب القراءة السريعة.');
     let started = false,
       busy = false;
     for await (const line of responseLines(response)) {
